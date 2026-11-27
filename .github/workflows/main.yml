@@ -59,5 +59,12 @@ jobs:
       - name: Build Docker image
         run: bash ci/build-docker.sh
 
+      - name: Scan Docker image with Snyk
+        uses: snyk/actions/docker@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: ghcr.io/edko21/micronaut-app:latest
+
       - name: Push Docker image
         run: bash ci/push-docker.sh
