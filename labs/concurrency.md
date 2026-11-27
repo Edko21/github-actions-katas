@@ -43,7 +43,7 @@ concurrency:
 
 </details>
 
-3. **Create the 'upload-tree' Job**  
+1. **Create the 'upload-tree' Job**  
    Add a job that runs on the latest Ubuntu runner with the following steps:
    - Check out the repository
    - Generate directory tree using the provided script
@@ -51,7 +51,7 @@ concurrency:
    - Simulate work by pausing for 10 seconds
 
 <details>
-  <summary>Solution</summary> 
+  <summary>Solution</summary>
 
 ```YAML
   upload-tree:
@@ -75,7 +75,7 @@ concurrency:
 
 </details>
 
-4. **Create the 'add-summary' Job**  
+1. **Create the 'add-summary' Job**  
    Add a second job that depends on the first job and runs on the latest Ubuntu runner with the following steps:
    - Download the tree artifact
    - Simulate work by pausing for 10 seconds
@@ -83,7 +83,7 @@ concurrency:
 
 <details>
     <summary>Solution</summary>
-    
+
 ```YAML
   add-summary:
     runs-on: ubuntu-latest
@@ -108,7 +108,7 @@ concurrency:
 
 </details>
 
-5. **Test the Concurrency Behavior**  
+1. **Test the Concurrency Behavior**  
    Save and commit the workflow file, then go to the Actions tab in your GitHub repository. Trigger the workflow twice in quick succession to observe that only the jobs from the last triggered workflow will run, as earlier runs will be cancelled due to the concurrency settings.
 
 <details>
@@ -125,6 +125,7 @@ git push
 ### Results
 
 You should see that when you trigger the workflow multiple times rapidly:
+
 - Only the most recent workflow run completes
 - Previous runs are cancelled automatically
 - The workflow summary displays the project directory tree
@@ -195,4 +196,3 @@ Congratulations! You have successfully implemented workflow concurrency controls
 - Create workflow summaries for better visibility into your pipeline results
 
 This concurrency pattern is especially valuable for deployment workflows where you want to ensure only one deployment happens at a time, preventing conflicts and ensuring consistency.
-
