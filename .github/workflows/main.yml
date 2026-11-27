@@ -57,7 +57,7 @@ jobs:
           path: .
 
       - name: Build Docker image
-        run: bash ci/build-docker.sh
+        run : bash ci/build-docker.sh
 	
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
