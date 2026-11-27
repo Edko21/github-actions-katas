@@ -11,3 +11,6 @@ jobs:
 
       - name: Build application
         run: ci/build-app.sh
+	
+      -name:Test
+       run:ci/uni-test-app.sh
