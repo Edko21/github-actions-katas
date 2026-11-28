@@ -1,0 +1,25 @@
+name: Summary action
+description: Summarize a JSON array of numbers
+
+inputs:
+  numbers:
+    description: JSON array of numbers
+    required: true
+
+outputs:
+  summary:
+    description: JSON summary
+    value: ${{ steps.summarize.outputs.summary }}
+
+runs:
+  using: composite
+  steps:
+    - name: Summarize numbers
+      id: summarize
+      shell: bash
+      env:
+        NUMBERS: ${{ inputs.numbers }}
+      run: |
+        printf '%s' "$NUMBERS" | python3 ci/print_summary.py > summary.json
+        cat summary.json
+        echo "summary=$(cat summary.json)" >> "$GITHUB_OUTPUT"
