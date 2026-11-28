@@ -1,6 +1,11 @@
 name: Main workflow
 on: push
 
+env:
+  github_username: edko21
+  github_password: ${{ secrets.GITHUB_TOKEN }}
+  GIT_COMMIT: ${{ github.sha }}
+
 permissions:
   contents: read
 
@@ -28,28 +33,71 @@ jobs:
             .
             !.git
           include-hidden-files: true
-    Component-test:
+
+  Docker-image:
     runs-on: ubuntu-latest
-    needs: Docker-image
+    needs: [Build]
+    permissions:
+      contents: read
+      packages: write
     steps:
-    - name: Download code
-      uses: actions/download-artifact@v4
-      with:
-        name: code
-        path: .
-    - name: Execute component test
-      run: bash ci/component-test.sh
+      - name: Download code
+        uses: actions/download-artifact@v4
+        with:
+          name: code
+          path: .
+
+      - name: Build Docker image
+        run: bash ci/build-docker.sh
+
+      - name: Push Docker image
+        run: bash ci/push-docker.sh
+
+  Component-test:
+    runs-on: ubuntu-latest
+    needs: [Docker-image]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Download code
+        uses: actions/download-artifact@v4
+        with:
+          name: code
+          path: .
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ env.github_username }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Execute component test
+        run: bash ci/component-test.sh
+
   Performance-test:
     runs-on: ubuntu-latest
-    needs: Docker-image
+    needs: [Docker-image]
+    permissions:
+      contents: read
+      packages: read
     steps:
-    - name: Download code
-      uses: actions/download-artifact@v4
-      with:
-        name: code
-        path: .
-    - name: Execute performance test
-      run: bash ci/performance-test.sh
+      - name: Download code
+        uses: actions/download-artifact@v4
+        with:
+          name: code
+          path: .
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ env.github_username }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Execute performance test
+        run: bash ci/performance-test.sh
 
   SnykScan:
     runs-on: ubuntu-latest
